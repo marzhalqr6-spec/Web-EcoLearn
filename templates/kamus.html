@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kamus Istilah Lingkungan - EcoLearn</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .term-card {
+            border-left: 5px solid #2E8B57;
+            transition: transform 0.3s;
+        }
+        .term-card:hover {
+            transform: translateX(10px);
+            background-color: #f8fff9;
+        }
+        .term-title {
+            color: #2c3e50;
+            font-weight: 800;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark navbar-custom fixed-top">
+        <div class="container">
+            <a class="navbar-brand brand-wrapper" href="/">
+                <img src="{{ url_for('static', filename='images/ecolearn.png') }}" alt="EcoLearn" height="50">
+                <div class="brand-text">
+                    <div>EcoLearn</div>
+                    <div class="brand-subtitle">Smart Waste Management</div>
+                </div>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar"><span class="navbar-toggler-icon"></span></button>
+            <div class="offcanvas offcanvas-end text-bg-dark" id="offcanvasNavbar" style="background-color: #2c3e50;">
+                <div class="offcanvas-header border-bottom border-secondary"><h5 class="offcanvas-title text-success">Menu</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button></div>
+                <div class="offcanvas-body">
+                    <ul class="navbar-nav justify-content-end flex-grow-1 pe-3">
+                        <li class="nav-item"><a class="nav-link fs-5" href="/"><i class="fas fa-home me-3"></i> Beranda</a></li>
+                        <li class="nav-item"><a class="nav-link fs-5" href="/edukasi"><i class="fas fa-book-reader me-3"></i> Edukasi</a></li>
+                        <li class="nav-item"><a class="nav-link fs-5" href="/kalkulator"><i class="fas fa-calculator me-3"></i> Kalkulator AI</a></li>
+                        <li class="nav-item"><a class="nav-link fs-5" href="/anggota"><i class="fas fa-users me-3"></i> Profil Anggota</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container main-content">
+        <div class="main-card">
+            <h2 class="mb-4 text-success fw-bold"><i class="fas fa-book-open"></i> Glosarium Istilah Pengelolaan Sampah</h2>
+            <p class="lead mb-5">Kumpulan definisi istilah teknis untuk memahami sistem manajemen limbah modern.</p>
+
+            <div id="rdf" class="card shadow-sm mb-4 term-card">
+                <div class="card-body">
+                    <h3 class="term-title">RDF Plant (Refuse Derived Fuel)</h3>
+                    <p class="fs-5">
+                        Fasilitas industri yang mengolah sampah lama (terutama plastik dan residu yang mudah terbakar) menjadi bahan bakar alternatif pengganti batu bara. 
+                        Sampah dicacah, dikeringkan, dan dipadatkan menjadi briket atau pelet. Biasanya digunakan di pabrik semen atau PLTU.
+                    </p>
+                </div>
+            </div>
+
+            <div id="sanitary" class="card shadow-sm mb-4 term-card">
+                <div class="card-body">
+                    <h3 class="term-title">Sanitary Landfill</h3>
+                    <p class="fs-5">
+                        Sistem pembuangan akhir sampah yang paling standar dan aman. Cekungan tanah dilapisi membran kedap air (geomembran) untuk mencegah air lindi mencemari air tanah. 
+                        Sampah dipadatkan lalu ditutup tanah setiap hari. Dilengkapi pipa penangkap gas metana untuk mencegah ledakan.
+                    </p>
+                </div>
+            </div>
+
+            <div id="opendumping" class="card shadow-sm mb-4 term-card" style="border-left-color: #dc3545;">
+                <div class="card-body">
+                    <h3 class="term-title text-danger">Open Dumping (Pembuangan Terbuka)</h3>
+                    <p class="fs-5">
+                        Metode kuno dan <strong>ilegal</strong> di mana sampah hanya ditumpuk begitu saja di lahan terbuka tanpa pelapis atau pengolahan. 
+                        Metode ini sangat berbahaya karena menyebabkan bau busuk, longsor sampah, kebakaran, dan pencemaran air tanah yang parah.
+                    </p>
+                </div>
+            </div>
+
+            <div id="spa" class="card shadow-sm mb-4 term-card">
+                <div class="card-body">
+                    <h3 class="term-title">SPA (Stasiun Peralihan Antara)</h3>
+                    <p class="fs-5">
+                        Fasilitas transit sampah tingkat kecamatan atau wilayah. Di sini, sampah dari gerobak motor atau truk kecil (pickup) dipindahkan ke truk besar (Compactor/Arm Roll). 
+                        Tujuannya agar truk besar tidak perlu masuk ke jalan sempit, dan efisiensi pengangkutan ke TPA meningkat.
+                    </p>
+                </div>
+            </div>
+
+            <div id="komposter" class="card shadow-sm mb-4 term-card">
+                <div class="card-body">
+                    <h3 class="term-title">Komposter Komunal</h3>
+                    <p class="fs-5">
+                        Alat pengomposan berukuran besar yang digunakan bersama oleh satu RT atau RW. Warga menyetorkan sisa sayur/buah ke sini. 
+                        Biasanya berupa tong besar atau bak beton yang diberi aktivator bakteri. Hasil panen kompos digunakan untuk taman warga.
+                    </p>
+                </div>
+            </div>
+
+            <div id="biopori" class="card shadow-sm mb-4 term-card">
+                <div class="card-body">
+                    <h3 class="term-title">Lubang Biopori (LRB)</h3>
+                    <p class="fs-5">
+                        Lubang silindris yang digali secara vertikal ke dalam tanah (diameter 10-30 cm, kedalaman 80-100 cm). 
+                        Lubang ini diisi sampah organik (daun/sisa dapur) untuk memberi makan biota tanah (cacing), yang kemudian menciptakan pori-pori tanah untuk menyerap air hujan (mencegah banjir).
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-5 text-center">
+                <a href="/edukasi" class="btn btn-outline-success btn-lg rounded-pill px-5">Kembali ke Materi Edukasi</a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container footer-content">
+            <img src="{{ url_for('static', filename='images/upi.png') }}" alt="UPI Logo" class="logo-upi">
+            <div class="footer-text">
+                &copy; 2025 EcoLearn Smart City Project<br>
+                <strong>Departemen Fisika</strong><br>
+                Universitas Pendidikan Indonesia
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

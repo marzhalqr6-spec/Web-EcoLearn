@@ -1,0 +1,153 @@
+/* =========================================
+   1. GLOBAL RESET
+   ========================================= */
+body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #333;
+    /* PENTING: Memberi jarak 80px dari atas agar konten tidak tertutup Navbar */
+    padding-top: 80px; 
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+}
+
+/* =========================================
+   2. NAVBAR FIXED (MENU ATAS)
+   ========================================= */
+.navbar-custom {
+    background-color: #2c3e50; /* Biru Gelap Elegant */
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    height: 80px; /* Tinggi pasti */
+    padding: 0;
+    z-index: 1050; /* Pastikan selalu paling atas */
+}
+
+/* Logo Area */
+.brand-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    height: 100%;
+}
+
+.brand-text {
+    line-height: 1.2;
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border-left: 1px solid rgba(255,255,255,0.3);
+    padding-left: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.brand-subtitle {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: #ccc;
+}
+
+/* Tombol Burger */
+.navbar-toggler {
+    border: none;
+    padding: 10px;
+}
+.navbar-toggler:focus {
+    box-shadow: none;
+}
+
+/* Menu Samping (Offcanvas) */
+.offcanvas {
+    border-left: 5px solid #A3D977;
+}
+.offcanvas-body .nav-link {
+    color: rgba(255,255,255,0.8);
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    transition: all 0.3s;
+}
+.offcanvas-body .nav-link:hover {
+    color: #A3D977 !important;
+    padding-left: 10px;
+}
+
+/* =========================================
+   3. HERO SECTION (BERANDA)
+   ========================================= */
+.hero-section {
+    background: linear-gradient(135deg, #2c3e50 0%, #218c74 100%);
+    color: white;
+    /* Karena body sudah padding-top 80px, hero tidak perlu margin aneh-aneh */
+    padding: 80px 0 100px 0;
+    border-radius: 0 0 50px 50px;
+    margin-bottom: 50px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Animasi Ikon Background */
+.floating-icon {
+    position: absolute;
+    right: -20px;
+    top: 20%;
+    font-size: 15rem;
+    color: rgba(255, 255, 255, 0.05);
+    animation: float 6s ease-in-out infinite;
+}
+@keyframes float { 0%{transform:translateY(0)} 50%{transform:translateY(-20px)} 100%{transform:translateY(0)} }
+
+/* =========================================
+   4. KONTEN & KARTU
+   ========================================= */
+.main-content {
+    flex: 1;
+    padding-bottom: 50px;
+}
+
+.main-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    padding: 40px;
+    margin-top: 30px;
+    margin-bottom: 40px;
+    border-top: 5px solid #2E8B57;
+}
+
+.hover-card {
+    transition: transform 0.3s;
+}
+.hover-card:hover {
+    transform: translateY(-10px);
+}
+
+/* =========================================
+   5. FOOTER
+   ========================================= */
+footer {
+    background-color: #fff;
+    text-align: center;
+    padding: 30px 20px;
+    border-top: 1px solid #eee;
+    margin-top: auto;
+}
+.logo-upi { height: 65px; margin-bottom: 10px; }
+
+/* =========================================
+   6. MAPS & LAINNYA
+   ========================================= */
+#map {
+    height: 400px;
+    width: 100%;
+    z-index: 1;
+    border-radius: 0 0 10px 10px;
+}
+.btn-primary-custom {
+    background-color: #2E8B57; border-color: #2E8B57; color: white;
+}
+.btn-primary-custom:hover {
+    background-color: #1b5e20;
+}

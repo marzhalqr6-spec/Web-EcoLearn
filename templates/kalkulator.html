@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Sampah - EcoLearn</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark navbar-custom fixed-top">
+        <div class="container">
+            <a class="navbar-brand brand-wrapper" href="/">
+                <img src="{{ url_for('static', filename='images/ecolearn.png') }}" alt="EcoLearn" height="50">
+                <div class="brand-text">
+                    <div>EcoLearn</div>
+                    <div class="brand-subtitle">Smart Waste Management</div>
+                </div>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="offcanvas offcanvas-end text-bg-dark" tabindex="-1" id="offcanvasNavbar" style="background-color: #2c3e50;">
+                <div class="offcanvas-header border-bottom border-secondary">
+                    <h5 class="offcanvas-title fw-bold text-success"><i class="fas fa-bars me-2"></i> Menu Navigasi</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+                </div>
+                <div class="offcanvas-body">
+                    <ul class="navbar-nav justify-content-end flex-grow-1 pe-3">
+                        <li class="nav-item mb-3"><a class="nav-link fs-5" href="/"><i class="fas fa-home me-3" style="width:25px;"></i> Beranda</a></li>
+                        <li class="nav-item mb-3"><a class="nav-link fs-5" href="/edukasi"><i class="fas fa-book-reader me-3" style="width:25px;"></i> Edukasi</a></li>
+                        <li class="nav-item mb-3"><a class="nav-link fs-5 active text-warning" href="/kalkulator"><i class="fas fa-calculator me-3" style="width:25px;"></i> Kalkulator AI</a></li>
+                        <li class="nav-item mb-3"><a class="nav-link fs-5" href="/anggota"><i class="fas fa-users me-3" style="width:25px;"></i> Profil Anggota</a></li>
+                    </ul>
+                    <div class="mt-5 text-center text-secondary small border-top border-secondary pt-4">
+                        <p class="mb-1"><strong>Departemen Fisika</strong></p>
+                        <p>Universitas Pendidikan Indonesia</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container main-content">
+        <div class="main-card">
+            <h3 class="border-bottom pb-3 mb-4 text-success fw-bold">
+                <i class="fas fa-satellite-dish"></i> Pusat Komando Data Wilayah (Jawa Barat)
+            </h3>
+            
+            <form method="POST" action="/hitung" class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">1. Pilih Wilayah Administratif</label>
+                    <select name="wilayah" class="form-select">
+                        {% for row in data %}
+                            <option value="{{ row['Wilayah'] }}" {% if hasil and hasil.wilayah == row['Wilayah'] %}selected{% endif %}>
+                                {{ row['Wilayah'] }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">2. Metode Negara Adaptasi</label>
+                    <select name="negara" class="form-select">
+                        {% for nama, info in negara_list.items() %}
+                            <option value="{{ nama }}" {% if hasil and hasil.negara == nama %}selected{% endif %}>
+                                {{ info.icon }} {{ nama }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 mt-4">
+                    <button type="submit" class="btn btn-primary-custom px-5 py-2 fw-bold w-100">
+                        <i class="fas fa-search-location"></i> Analisis Wilayah & Hitung
+                    </button>
+                    <a href="/kalkulator" class="btn btn-outline-secondary px-4 py-2 mt-2 w-100">Reset</a>
+                </div>
+            </form>
+
+            {% if hasil %}
+                <hr class="my-5">
+                
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-dark text-white">
+                        <span><i class="fas fa-map-marked-alt"></i> Peta Wilayah: <strong>{{ hasil.wilayah }}</strong></span>
+                    </div>
+                    <div class="card-body p-0 position-relative">
+                        <div id="map"></div>
+                        <div class="position-absolute top-0 end-0 m-3 info-box bg-white p-3 rounded shadow" style="z-index: 500; max-width: 250px;">
+                            <h6 class="fw-bold mb-2 text-success">Fakta Wilayah</h6>
+                            <ul class="list-unstyled small mb-0">
+                                <li><strong>Populasi:</strong> {{ hasil.profil_kota.populasi }}</li>
+                                <li><strong>Luas:</strong> {{ hasil.profil_kota.luas }}</li>
+                                <li><strong>Kepadatan:</strong> {{ hasil.profil_kota.kepadatan }}</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                {% if hasil.infra_warning %}
+                <div class="alert alert-warning border-start border-4 border-warning shadow-sm">
+                    <i class="fas fa-exclamation-triangle me-2"></i> <strong>Perhatian:</strong> {{ hasil.infra_warning }}
+                </div>
+                {% endif %}
+
+                <div class="row mb-4">
+                    <div class="col-md-8 mb-2">
+                        <div class="alert alert-success border-start border-4 border-success h-100">
+                            <h4 class="alert-heading">{{ hasil.icon_negara }} Metode {{ hasil.negara }}</h4>
+                            <p class="mb-0 fs-5">Estimasi Reduksi Sampah: <strong>{{ hasil.persen_reduksi_total }}%</strong></p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <button class="btn btn-warning w-100 h-100 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#aiModal">
+                            <i class="fas fa-brain fa-2x d-block mb-1"></i> Analisis Cerdas AI
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card p-3 shadow-sm mb-4">
+                    <h5 class="card-title text-center">Visualisasi Data (Bar Chart)</h5>
+                    <canvas id="wasteChart" height="100"></canvas>
+                </div>
+
+                <div class="card p-4 shadow-sm mb-4 border-0">
+                    <h5 class="card-title text-success fw-bold border-bottom pb-2 mb-3">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard Level Reduksi & Tonase
+                    </h5>
+                    
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 20%">Jenis Sampah</th>
+                                    <th style="width: 50%">Level Efisiensi Reduksi</th>
+                                    <th style="width: 30%" class="text-end">Perubahan Tonase (Awal &rarr; Sisa)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in hasil.rincian %}
+                                <tr>
+                                    <td class="fw-bold text-secondary">{{ item.jenis }}</td>
+                                    <td>
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <span class="badge {{ item.bar_color }} text-white">Turun {{ item.rate_persen }}%</span>
+                                        </div>
+                                        <div class="progress" style="height: 25px; border-radius: 10px;">
+                                            <div class="progress-bar progress-bar-striped progress-bar-animated {{ item.bar_color }}" 
+                                                 role="progressbar" 
+                                                 style="width: {{ item.rate_persen }}%">
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-flex flex-column">
+                                            <span class="text-muted text-decoration-line-through small">{{ item.awal }} Ton</span>
+                                            <span class="fw-bold fs-5 text-dark">{{ item.sisa }} Ton</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="modal fade" id="aiModal" tabindex="-1">
+                    <div class="modal-dialog modal-xl">
+                        <div class="modal-content">
+                            <div class="modal-header bg-dark text-white">
+                                <h5 class="modal-title"><i class="fas fa-robot"></i> Rekomendasi Strategi Gabungan (Hybrid)</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body bg-light">
+                                <div class="text-center mb-4">
+                                    <h4 class="fw-bold text-success">Solusi Terbaik: Kombinasi Negara</h4>
+                                    <p class="text-muted">Berdasarkan 3 jenis sampah dominan di <strong>{{ hasil.wilayah }}</strong>, AI menyarankan penerapan metode campuran berikut:</p>
+                                </div>
+
+                                <div class="row g-3">
+                                    {% for item in hasil.hybrid_strategy %}
+                                    <div class="col-md-4">
+                                        <div class="card h-100 border-0 shadow-sm">
+                                            <div class="card-header bg-white border-bottom-0 text-center pt-4">
+                                                <div style="font-size: 3rem;">{{ item.negara_icon }}</div>
+                                                <h5 class="fw-bold mt-2">{{ item.sampah }}</h5>
+                                                <span class="badge bg-danger">{{ item.jumlah }} Ton/Thn</span>
+                                            </div>
+                                            <div class="card-body text-center">
+                                                <small class="text-muted">Metode Terbaik:</small>
+                                                <h6 class="text-primary fw-bold">{{ item.negara_nama }}</h6>
+                                                
+                                                <button class="btn btn-outline-success btn-sm rounded-pill mt-3 w-100" type="button" data-bs-toggle="collapse" data-bs-target="#detail{{ loop.index }}">
+                                                    Lihat Penerapan <i class="fas fa-chevron-down"></i>
+                                                </button>
+                                                
+                                                <div class="collapse mt-3" id="detail{{ loop.index }}">
+                                                    <div class="card card-body bg-light border-success text-start small">
+                                                        <strong><i class="fas fa-lightbulb text-warning"></i> Solusi Kontekstual:</strong>
+                                                        <p class="mb-0 mt-1">{{ item.saran_kontekstual }}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="alert alert-info mt-4 d-flex align-items-center">
+                                    <i class="fas fa-info-circle fa-2x me-3"></i>
+                                    <div>
+                                        <strong>Kesimpulan AI:</strong><br>
+                                        Kota {{ hasil.wilayah }} sebaiknya tidak hanya mengandalkan satu metode. 
+                                        Gunakan pendekatan <strong>{{ hasil.hybrid_strategy[0].negara_nama }}</strong> untuk menangani {{ hasil.hybrid_strategy[0].sampah }} 
+                                        sebagai prioritas utama.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <img src="{{ url_for('static', filename='images/upi.png') }}" class="logo-upi">
+            <p class="mb-0"><strong>Departemen Fisika</strong><br>Universitas Pendidikan Indonesia &copy; 2025</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    {% if hasil %}
+    <script>
+        // 1. Chart Script
+        const ctx = document.getElementById('wasteChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: [{% for item in hasil.rincian %}"{{ item.jenis }}",{% endfor %}],
+                datasets: [
+                    { label: 'Awal', data: [{% for item in hasil.rincian %}{{ item.awal_raw }},{% endfor %}], backgroundColor: '#bdc3c7' },
+                    { label: 'Sisa', data: [{% for item in hasil.rincian %}{{ item.sisa_raw }},{% endfor %}], backgroundColor: '#27ae60' }
+                ]
+            },
+            options: { responsive: true }
+        });
+
+        // 2. Map Script
+        var map = L.map('map').setView([{{ hasil.profil_kota.coords[0] }}, {{ hasil.profil_kota.coords[1] }}], 11);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+        L.marker([{{ hasil.profil_kota.coords[0] }}, {{ hasil.profil_kota.coords[1] }}]).addTo(map)
+            .bindPopup("<b>{{ hasil.wilayah }}</b>").openPopup();
+    </script>
+    {% endif %}
+
+</body>
+</html>

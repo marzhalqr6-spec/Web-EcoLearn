@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Sampah Keluarga - EcoLearn</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .input-group-text { font-size: 0.8rem; background: #f8f9fa; }
+        .form-control-sm, .form-select-sm { font-size: 0.85rem; }
+        .item-row { border-bottom: 1px solid #f0f0f0; padding: 8px 0; align-items: center; }
+        .item-row:last-child { border-bottom: none; }
+        .cat-title { 
+            font-weight: 800; 
+            color: #2E8B57; 
+            margin-top: 20px; 
+            margin-bottom: 10px; 
+            border-bottom: 2px solid #2E8B57; 
+            padding-bottom: 5px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+        .money-val { font-family: 'Courier New', monospace; font-weight: bold; color: #198754; }
+        .result-card { transition: all 0.3s; border: none; }
+        .result-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        
+        /* Highlight Pendapatan Harian */
+        .daily-income-box {
+            background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);
+            padding: 20px;
+            border-radius: 15px;
+            color: #1b5e20;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark navbar-custom fixed-top">
+        <div class="container">
+            <a class="navbar-brand brand-wrapper" href="/">
+                <img src="{{ url_for('static', filename='images/ecolearn.png') }}" alt="EcoLearn" height="50">
+                <div class="brand-text"><div>EcoLearn</div><div class="brand-subtitle">Smart Waste Management</div></div>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar"><span class="navbar-toggler-icon"></span></button>
+            <div class="offcanvas offcanvas-end text-bg-dark" id="offcanvasNavbar" style="background-color: #2c3e50;">
+                <div class="offcanvas-header border-bottom border-secondary"><h5 class="offcanvas-title text-success">Menu</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button></div>
+                <div class="offcanvas-body">
+                    <ul class="navbar-nav justify-content-end flex-grow-1 pe-3">
+                        <li class="nav-item"><a class="nav-link fs-5" href="/"><i class="fas fa-home me-3"></i> Beranda</a></li>
+                        <li class="nav-item"><a class="nav-link fs-5" href="/edukasi"><i class="fas fa-book-reader me-3"></i> Edukasi</a></li>
+                        <li class="nav-item"><a class="nav-link fs-5 active text-warning" href="/simulasi_rt"><i class="fas fa-calculator me-3"></i> Simulasi Keluarga</a></li>
+                        <li class="nav-item"><a class="nav-link fs-5" href="/simulasi"><i class="fas fa-users-cog me-3"></i> Beban TPS</a></li>
+                        <li class="nav-item"><a class="nav-link fs-5" href="/kalkulator"><i class="fas fa-city me-3"></i> Kalkulator Kota</a></li>
+                        <li class="nav-item"><a class="nav-link fs-5" href="/anggota"><i class="fas fa-users me-3"></i> Profil Anggota</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container main-content">
+        <div class="main-card">
+            <h2 class="mb-2 text-success fw-bold text-center"><i class="fas fa-house-user"></i> Simulasi Sampah Keluarga</h2>
+            <p class="text-center text-muted mb-5">Hitung potensi ekonomi harian dari 40+ jenis barang bekas di rumah Anda.</p>
+
+            <div class="row">
+                <div class="col-lg-6">
+                    
+                    <div class="card border-0 shadow-sm bg-light mb-4">
+                        <div class="card-header bg-success text-white fw-bold"><i class="fas fa-users"></i> 1. Data Keluarga</div>
+                        <div class="card-body">
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <label class="small fw-bold">Anggota Keluarga</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" id="n_orang" class="form-control" value="4">
+                                        <span class="input-group-text">Jiwa</span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <label class="small fw-bold">Timbulan Sampah</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" id="s_sampah" class="form-control" value="0.7" step="0.1">
+                                        <span class="input-group-text">kg/hari</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm bg-light mb-4">
+                        <div class="card-header bg-warning text-dark fw-bold"><i class="fas fa-box-open"></i> 2. Inventaris Sampah Harian</div>
+                        <div class="card-body p-2" style="max-height: 600px; overflow-y: auto;">
+                            
+                            <div class="cat-title"><i class="fas fa-bottle-water"></i> A. Botol Plastik (Input Jumlah)</div>
+                            <div class="row item-row">
+                                <div class="col-6 small">Botol Kecil (330ml)</div>
+                                <div class="col-3"><input type="number" class="form-control form-control-sm item-input" data-cat="botol" data-weight="0.015" placeholder="0"></div>
+                                <div class="col-3 small text-muted">Pcs/Biji</div>
+                            </div>
+                            <div class="row item-row">
+                                <div class="col-6 small">Botol Sedang (600ml)</div>
+                                <div class="col-3"><input type="number" class="form-control form-control-sm item-input" data-cat="botol" data-weight="0.025" placeholder="0"></div>
+                                <div class="col-3 small text-muted">Pcs/Biji</div>
+                            </div>
+                            <div class="row item-row">
+                                <div class="col-6 small">Botol Besar (1.5L)</div>
+                                <div class="col-3"><input type="number" class="form-control form-control-sm item-input" data-cat="botol" data-weight="0.045" placeholder="0"></div>
+                                <div class="col-3 small text-muted">Pcs/Biji</div>
+                            </div>
+
+                            <div class="cat-title"><i class="fas fa-newspaper"></i> B. Kertas & Kardus</div>
+                            <div class="row item-row">
+                                <div class="col-5 small">Kardus Bekas</div>
+                                <div class="col-4"><input type="number" class="form-control form-control-sm item-input" data-cat="kertas" data-price="2000" placeholder="0"></div>
+                                <div class="col-3"><select class="form-select form-select-sm unit-select"><option value="kg">Kg</option><option value="gr">Gram</option></select></div>
+                            </div>
+                            <div class="row item-row">
+                                <div class="col-5 small">Koran</div>
+                                <div class="col-4"><input type="number" class="form-control form-control-sm item-input" data-cat="kertas" data-price="2500" placeholder="0"></div>
+                                <div class="col-3"><select class="form-select form-select-sm unit-select"><option value="kg">Kg</option><option value="gr">Gram</option></select></div>
+                            </div>
+                            <div class="row item-row">
+                                <div class="col-5 small">HVS / Buku Putih</div>
+                                <div class="col-4"><input type="number" class="form-control form-control-sm item-input" data-cat="kertas" data-price="3000" placeholder="0"></div>
+                                <div class="col-3"><select class="form-select form-select-sm unit-select"><option value="kg">Kg</option><option value="gr">Gram</option></select></div>
+                            </div>
+                            <div class="row item-row">
+                                <div class="col-5 small">Majalah / Buram</div>
+                                <div class="col-4"><input type="number" class="form-control form-control-sm item-input" data-cat="kertas" data-price="1000" placeholder="0"></div>
+                                <div class="col-3"><select class="form-select form-select-sm unit-select"><option value="kg">Kg</option><option value="gr">Gram</option></select></div>
+                            </div>
+                            <div class="row item-row">
+                                <div class="col-5 small">Duplex (Kotak Nasi)</div>
+                                <div class="col-4"><input type="number" class="form-control form-control-sm item-input" data-cat="kertas" data-price="500" placeholder="0"></div>
+                                <div class="col-3"><select class="form-select form-select-sm unit-select"><option value="kg">Kg</option><option value="gr">Gram</option></select></div>
+                            </div>
+
+                            <div class="cat-title"><i class="fas fa-magnet"></i> C. Logam</div>
+                            <div class="row item-row">
+                                <div class="col-5 small">Besi Padu</div>
+                                <div class="col-4"><input type="number" class="form-control form-control-sm item-input" data-cat="logam" data-price="5000" placeholder="0"></div>
+                                <div class="col-3"><select class="form-select form-select-sm unit-select"><option value="kg">Kg</option><option value="gr">Gram</option></select></div>
+                            </div>
+                            <div class="row item-row">
+                                <div class="col-5 small">Kaleng / Besi Tipis</div>
+                                <div class="col-4"><input type="number" class="form-control form-control-sm item-input" data-cat="logam" data-price="2500" placeholder="0"></div>
+                                <div class="col-3"><select class="form-select form-select-sm unit-select"><option value="kg">Kg</option><option value="gr">Gram</option></select></div>
+                            </div>
+                            <div class="row item-row">
+                                <div class="col-5 small">Seng Bekas</div>
+                                <div class="col-4"><input type="number" class="form-control form-control-sm item-input" data-cat="logam" data-price="1500" placeholder="0"></div>
+                                <div class="col-3"><select class="form-select form-select-sm unit-select"><option value="kg">Kg</option><option value="gr">Gram</option></select></div>
+                            </div>
+                            <div class="row item-row">
+                                <div class="col-5 small">Aluminium (Kaleng)</div>
+                                <div class="col-4"><input type="number" class="form-control form-control-sm item-input" data-cat="logam" data-price="13000" placeholder="0"></div>
+                                <div class="col-3"><select class="form-select form-select-sm unit-select"><option value="kg">Kg</option><option value="gr">Gram</option></select></div>
+                            </div>
+                            <div class="row item-row">
+                                <div class="col-5 small">Tembaga / Kabel</div>
+                                <div class="col-4"><input type="number" class="form-control form-control-sm item-input" data-cat="logam" data-price="60000" placeholder="0"></div>
+                                <div class="col-3"><select class="form-select form-select-sm unit-select"><option value="kg">Kg</option><option value="gr">Gram</option></select></div>
+                            </div>
+                            <div class="row item-row">
+                                <div class="col-5 small">Kuningan (Kran)</div>
+                                <div class="col-4"><input type="number" class="form-control form-control-sm item-input" data-cat="logam" data-price="40000" placeholder="0"></div>
+                                <div class="col-3"><select class="form-select form-select-sm unit-select"><option value="kg">Kg</option><option value="gr">Gram</option></select></div>
+                            </div>
+
+                            <div class="cat-title"><i class="fas fa-cube"></i> D. Plastik Non-Botol</div>
+                            <div class="row item-row">
+                                <div class="col-5 small">Gelas Plastik (PP)</div>
+                                <div class="col-4"><input type="number" class="form-control form-control-sm item-input" data-cat="plastik" data-price="4500" placeholder="0"></div>
+                                <div class="col-3"><select class="form-select form-select-sm unit-select"><option value="kg">Kg</option><option value="gr">Gram</option></select></div>
+                            </div>
+                            <div class="row item-row">
+                                <div class="col-5 small">Ember / Mainan</div>
+                                <div class="col-4"><input type="number" class="form-control form-control-sm item-input" data-cat="plastik" data-price="2000" placeholder="0"></div>
+                                <div class="col-3"><select class="form-select form-select-sm unit-select"><option value="kg">Kg</option><option value="gr">Gram</option></select></div>
+                            </div>
+                            <div class="row item-row">
+                                <div class="col-5 small">Pipa PVC / Paralon</div>
+                                <div class="col-4"><input type="number" class="form-control form-control-sm item-input" data-cat="plastik" data-price="1500" placeholder="0"></div>
+                                <div class="col-3"><select class="form-select form-select-sm unit-select"><option value="kg">Kg</option><option value="gr">Gram</option></select></div>
+                            </div>
+                            <div class="row item-row">
+                                <div class="col-5 small">Plastik Kresek/HD</div>
+                                <div class="col-4"><input type="number" class="form-control form-control-sm item-input" data-cat="plastik" data-price="500" placeholder="0"></div>
+                                <div class="col-3"><select class="form-select form-select-sm unit-select"><option value="kg">Kg</option><option value="gr">Gram</option></select></div>
+                            </div>
+
+                            <div class="cat-title"><i class="fas fa-shapes"></i> E. Lain-Lain</div>
+                            <div class="row item-row">
+                                <div class="col-5 small">Botol Kaca/Beling</div>
+                                <div class="col-4"><input type="number" class="form-control form-control-sm item-input" data-cat="kaca" data-price="300" placeholder="0"></div>
+                                <div class="col-3"><select class="form-select form-select-sm unit-select"><option value="kg">Kg</option><option value="gr">Gram</option></select></div>
+                            </div>
+                            <div class="row item-row">
+                                <div class="col-5 small">Minyak Jelantah</div>
+                                <div class="col-4"><input type="number" class="form-control form-control-sm item-input" data-cat="lain" data-price="6000" placeholder="0"></div>
+                                <div class="col-3"><select class="form-select form-select-sm unit-select"><option value="kg">Kg</option><option value="gr">Gram</option></select></div>
+                            </div>
+                            <div class="row item-row">
+                                <div class="col-5 small">Aki Bekas</div>
+                                <div class="col-4"><input type="number" class="form-control form-control-sm item-input" data-cat="lain" data-price="10000" placeholder="0"></div>
+                                <div class="col-3"><select class="form-select form-select-sm unit-select"><option value="kg">Kg</option><option value="gr">Gram</option></select></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion mb-3" id="accordionHarga">
+                        <div class="accordion-item border-0 shadow-sm rounded overflow-hidden">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed py-2 bg-light text-success fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseHarga">
+                                    <i class="fas fa-tag me-2"></i> Edit Harga Dasar (Rp/kg)
+                                </button>
+                            </h2>
+                            <div id="collapseHarga" class="accordion-collapse collapse" data-bs-parent="#accordionHarga">
+                                <div class="accordion-body p-3">
+                                    <div class="row g-2">
+                                        <div class="col-6"><label class="small">PET Bening</label><input type="number" id="p_bening" class="form-control form-control-sm" value="4500"></div>
+                                        <div class="col-6"><label class="small">PET Biru</label><input type="number" id="p_biru" class="form-control form-control-sm" value="2500"></div>
+                                        <div class="col-6"><label class="small">Tutup Botol</label><input type="number" id="p_tutup" class="form-control form-control-sm" value="3000"></div>
+                                        <div class="col-6"><label class="small text-danger">Botol Campur</label><input type="number" id="p_campur" class="form-control form-control-sm border-danger" value="1500"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-success w-100 rounded-pill py-3 fw-bold shadow" onclick="hitungDetail()">
+                        <i class="fas fa-coins me-2"></i> HITUNG HASIL
+                    </button>
+                </div>
+
+                <div class="col-lg-6">
+                    <div id="resultPanel" style="display:none;">
+                        
+                        <div class="daily-income-box">
+                            <h6 class="fw-bold mb-1 text-uppercase ls-1">Estimasi Pendapatan Harian</h6>
+                            <h1 class="display-4 fw-bold mb-0" id="out_income_day">Rp 0</h1>
+                            <small class="text-success"><i class="fas fa-check-circle"></i> Dari sampah yang Anda kumpulkan hari ini</small>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-6">
+                                <div class="card bg-white h-100 border-0 shadow-sm text-center py-3">
+                                    <small class="text-muted d-block">Pendapatan Bulanan</small>
+                                    <h5 class="fw-bold text-success mb-0" id="out_income_month">Rp 0</h5>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="card bg-white h-100 border-0 shadow-sm text-center py-3">
+                                    <small class="text-muted d-block">Pendapatan Tahunan</small>
+                                    <h5 class="fw-bold text-success mb-0" id="out_income_year">Rp 0</h5>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card border-success shadow-sm mb-4">
+                            <div class="card-header bg-success text-white fw-bold"><i class="fas fa-recycle"></i> Efisiensi Reduksi Sampah</div>
+                            <div class="card-body">
+                                <div class="row text-center align-items-center">
+                                    <div class="col-6 border-end">
+                                        <h2 class="fw-bold text-success mb-0" id="out_reduksi">0%</h2>
+                                        <small class="text-muted">Tingkat Daur Ulang</small>
+                                    </div>
+                                    <div class="col-6">
+                                        <h5 class="fw-bold text-dark mb-0" id="out_berat_total">0 kg</h5>
+                                        <small class="text-muted">Total Sampah Keluarga</small>
+                                    </div>
+                                </div>
+                                <hr>
+                                <div class="small">
+                                    <div class="d-flex justify-content-between"><span><i class="fas fa-leaf text-success"></i> Terkompos (Estimasi):</span> <span class="fw-bold" id="out_org">0 kg</span></div>
+                                    <div class="d-flex justify-content-between"><span><i class="fas fa-box text-warning"></i> Terjual (Anorganik):</span> <span class="fw-bold" id="out_anorg">0 kg</span></div>
+                                    <div class="d-flex justify-content-between"><span><i class="fas fa-trash text-danger"></i> Residu ke TPA:</span> <span class="fw-bold text-danger" id="out_residu">0 kg</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info border-info shadow-sm mb-4">
+                            <h6 class="fw-bold text-primary"><i class="fas fa-bottle-water"></i> Info Pemilahan Botol</h6>
+                            <p class="mb-2 small">Selisih keuntungan jika botol dipisah (Tutup, Bening, Biru) vs dijual campur.</p>
+                            <div class="d-flex justify-content-between small fw-bold bg-white p-2 rounded">
+                                <span>Selisih Harian:</span>
+                                <span class="text-success">+ <span id="val_selisih_hari">Rp 0</span></span>
+                            </div>
+                        </div>
+
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h6 class="fw-bold text-center mb-3">Komposisi Berat Sampah</h6>
+                                <canvas id="chartDetail" height="200"></canvas>
+                            </div>
+                        </div>
+
+                    </div>
+                    
+                    <div id="placeholderPanel" class="text-center py-5 text-muted">
+                        <i class="fas fa-clipboard-list fa-4x mb-3 opacity-25"></i>
+                        <h4>Menunggu Input...</h4>
+                        <p>Isi jumlah atau berat barang di sebelah kiri<br>lalu klik tombol hitung.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container footer-content">
+            <img src="{{ url_for('static', filename='images/upi.png') }}" class="logo-upi">
+            <div class="footer-text">&copy; 2025 EcoLearn Smart City Project<br><strong>Departemen Fisika</strong><br>Universitas Pendidikan Indonesia</div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let myChart = null;
+
+        function hitungDetail() {
+            // 1. DATA KELUARGA & TOTAL SAMPAH TEORITIS
+            let N = parseFloat(document.getElementById('n_orang').value);
+            let s = parseFloat(document.getElementById('s_sampah').value);
+            let total_teoritis = N * s; // kg
+
+            // 2. HITUNG INVENTARIS
+            let total_berat_inv = 0;
+            let income_day = 0;
+            
+            // Variabel Botol
+            let n330 = 0, n600 = 0, n1500 = 0;
+            let m_botol_total = 0;
+
+            let inputs = document.querySelectorAll('.item-input');
+
+            // LOOP SEMUA INPUT
+            inputs.forEach(input => {
+                let val = parseFloat(input.value) || 0;
+                let cat = input.dataset.cat;
+                
+                if (val > 0) {
+                    if (cat === 'botol') {
+                        // Botol (Pcs) -> Convert ke Kg
+                        let w = parseFloat(input.dataset.weight); 
+                        let berat_ini = val * w;
+                        m_botol_total += berat_ini;
+                        total_berat_inv += berat_ini;
+                    } else {
+                        // Barang Lain (Cek Unit: Kg atau Gram)
+                        let row = input.closest('.item-row');
+                        let unitSelect = row.querySelector('.unit-select');
+                        let unit = unitSelect ? unitSelect.value : 'kg';
+                        
+                        let berat_real = (unit === 'gr') ? val / 1000 : val;
+                        
+                        total_berat_inv += berat_real;
+                        
+                        let price = parseFloat(input.dataset.price);
+                        income_day += (berat_real * price);
+                    }
+                }
+            });
+
+            // HITUNG EKONOMI BOTOL (Detail Alpha)
+            let p_bening = parseFloat(document.getElementById('p_bening').value);
+            let p_biru = parseFloat(document.getElementById('p_biru').value);
+            let p_tutup = parseFloat(document.getElementById('p_tutup').value);
+            let p_campur = parseFloat(document.getElementById('p_campur').value);
+
+            let alpha = 0.95; // Rasio badan
+            let m_badan = m_botol_total * alpha;
+            let m_tutup = m_botol_total * (1 - alpha);
+            
+            let m_bening = m_badan * 0.6; // Asumsi 60% Bening
+            let m_biru = m_badan * 0.4;   // Asumsi 40% Biru
+
+            let inc_botol_pilah = (m_bening * p_bening) + (m_biru * p_biru) + (m_tutup * p_tutup);
+            let inc_botol_campur = m_botol_total * p_campur;
+
+            income_day += inc_botol_pilah; // Tambah ke total pendapatan harian
+
+            // 3. LOGIKA ORGANIK & RESIDU (Estimasi sisa dari teoritis)
+            // Jika inventaris anorganik melebihi teoritis, sesuaikan teoritis
+            if (total_berat_inv > total_teoritis) total_teoritis = total_berat_inv * 1.2;
+
+            let sisa_berat = Math.max(0, total_teoritis - total_berat_inv);
+            let m_organik_est = sisa_berat * 0.6; // 60% sisa adalah organik
+            let m_residu_est = sisa_berat * 0.4;  // 40% sisa adalah residu
+
+            // 4. OUTPUT DISPLAY
+            let total_real = total_berat_inv + m_organik_est + m_residu_est;
+            let reduksi_pct = ((total_berat_inv + m_organik_est) / total_real) * 100;
+
+            document.getElementById('out_reduksi').innerText = reduksi_pct.toFixed(1) + "%";
+            document.getElementById('out_berat_total').innerText = total_real.toFixed(2) + " kg";
+            
+            document.getElementById('out_income_day').innerText = "Rp " + Math.round(income_day).toLocaleString('id-ID');
+            document.getElementById('out_income_month').innerText = "Rp " + Math.round(income_day * 30).toLocaleString('id-ID');
+            document.getElementById('out_income_year').innerText = "Rp " + Math.round(income_day * 365).toLocaleString('id-ID');
+            
+            document.getElementById('val_selisih_hari').innerText = "Rp " + Math.round(inc_botol_pilah - inc_botol_campur).toLocaleString('id-ID');
+
+            document.getElementById('out_org').innerText = m_organik_est.toFixed(2) + " kg";
+            document.getElementById('out_anorg').innerText = total_berat_inv.toFixed(2) + " kg";
+            document.getElementById('out_residu').innerText = m_residu_est.toFixed(2) + " kg";
+
+            // SHOW
+            document.getElementById('placeholderPanel').style.display = 'none';
+            document.getElementById('resultPanel').style.display = 'block';
+
+            // CHART
+            if(myChart) myChart.destroy();
+            const ctx = document.getElementById('chartDetail').getContext('2d');
+            myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Dijual (Cuan)', 'Kompos', 'Residu TPA'],
+                    datasets: [{
+                        data: [total_berat_inv, m_organik_est, m_residu_est],
+                        backgroundColor: ['#ffc107', '#198754', '#dc3545'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {position: 'bottom'}
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

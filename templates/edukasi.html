@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edukasi Mendalam - EcoLearn</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .nav-pills .nav-link { background: white; border: 1px solid #ddd; margin-bottom: 8px; color: #333; font-weight: 600; text-align: left; padding: 15px; border-radius: 10px; transition: 0.3s; }
+        .nav-pills .nav-link:hover { background: #f8f9fa; border-left: 5px solid #2E8B57; }
+        .nav-pills .nav-link.active { background: #2E8B57; color: white; border: none; border-left: 5px solid #14522d; box-shadow: 0 5px 15px rgba(46,139,87,0.3); }
+        .kamus-link { color: #2E8B57; border-bottom: 1px dashed; text-decoration: none; cursor: help; font-weight: bold; }
+        .content-section p { text-align: justify; line-height: 1.8; color: #444; }
+        .feature-list li { margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark navbar-custom fixed-top">
+        <div class="container">
+            <a class="navbar-brand brand-wrapper" href="/">
+                <img src="{{ url_for('static', filename='images/ecolearn.png') }}" alt="EcoLearn" height="50">
+                <div class="brand-text"><div>EcoLearn</div><div class="brand-subtitle">Smart Waste Management</div></div>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar"><span class="navbar-toggler-icon"></span></button>
+            <div class="offcanvas offcanvas-end text-bg-dark" id="offcanvasNavbar" style="background-color: #2c3e50;">
+                <div class="offcanvas-header border-bottom border-secondary"><h5 class="offcanvas-title text-success">Menu</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button></div>
+                <div class="offcanvas-body">
+                    <ul class="navbar-nav justify-content-end flex-grow-1 pe-3">
+                        <li class="nav-item"><a class="nav-link fs-5" href="/"><i class="fas fa-home me-3"></i> Beranda</a></li>
+                        <li class="nav-item"><a class="nav-link fs-5 active text-warning" href="/edukasi"><i class="fas fa-book-reader me-3"></i> Edukasi</a></li>
+                        <li class="nav-item"><a class="nav-link fs-5" href="/simulasi"><i class="fas fa-users-cog me-3"></i> Simulasi Warga</a></li>
+                        <li class="nav-item"><a class="nav-link fs-5" href="/kalkulator"><i class="fas fa-calculator me-3"></i> Kalkulator Kota</a></li>
+                        <li class="nav-item"><a class="nav-link fs-5" href="/anggota"><i class="fas fa-users me-3"></i> Profil Anggota</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="bg-light py-5 border-bottom">
+        <div class="container text-center pt-3">
+            <h1 class="fw-bold text-success display-5">Ensiklopedi Pengelolaan Sampah</h1>
+            <p class="lead text-muted col-md-9 mx-auto">
+                Panduan komprehensif dan mendalam mengenai karakteristik, bahaya, dan strategi teknis penanganan setiap jenis limbah.
+            </p>
+        </div>
+    </section>
+
+    <div class="container main-content mt-5">
+        <div class="row">
+            <div class="col-lg-3 mb-4">
+                <div class="nav flex-column nav-pills sticky-top" style="top: 100px;" id="v-pills-tab" role="tablist">
+                    <button class="nav-link active" id="tab-organik" data-bs-toggle="pill" data-bs-target="#content-organik"><i class="fas fa-leaf me-2"></i> Sampah Organik</button>
+                    <button class="nav-link" id="tab-anorganik" data-bs-toggle="pill" data-bs-target="#content-anorganik"><i class="fas fa-recycle me-2"></i> Sampah Anorganik</button>
+                    <button class="nav-link" id="tab-residu" data-bs-toggle="pill" data-bs-target="#content-residu"><i class="fas fa-trash-alt me-2"></i> Sampah Residu</button>
+                    <button class="nav-link" id="tab-b3" data-bs-toggle="pill" data-bs-target="#content-b3"><i class="fas fa-skull-crossbones me-2"></i> Limbah B3</button>
+                    <button class="nav-link" id="tab-ewaste" data-bs-toggle="pill" data-bs-target="#content-ewaste"><i class="fas fa-laptop me-2"></i> Sampah Elektronik</button>
+                    <button class="nav-link" id="tab-konstruksi" data-bs-toggle="pill" data-bs-target="#content-konstruksi"><i class="fas fa-hammer me-2"></i> Puing Konstruksi</button>
+                </div>
+            </div>
+
+            <div class="col-lg-9 content-section">
+                <div class="tab-content" id="v-pills-tabContent">
+                    
+                    <div class="tab-pane fade show active" id="content-organik">
+                        <h2 class="fw-bold text-success border-bottom pb-3 mb-4">Sampah Organik (Biodegradable)</h2>
+                        
+                        <h5 class="fw-bold text-dark mt-4">1. Karakteristik & Bahaya Tersembunyi</h5>
+                        <p>
+                            Sampah organik adalah material yang berasal dari sisa makhluk hidup (tumbuhan dan hewan) yang memiliki sifat mudah membusuk karena kandungan airnya yang tinggi (60-80%). 
+                            Meskipun bersifat alami, penanganan organik yang salah adalah penyebab utama bencana di TPA. Ketika organik ditumpuk dalam kondisi anaerob (tanpa oksigen) di TPA, 
+                            proses pembusukan akan menghasilkan gas Metana (CH4). Gas ini bersifat mudah meledak dan memiliki efek rumah kaca 21-25 kali lebih kuat daripada Karbon Dioksida (CO2).
+                            Selain itu, air lindi (leachate) dari pembusukan organik bersifat asam dan dapat melarutkan logam berat, yang jika merembes ke tanah akan mencemari sumber air minum warga.
+                        </p>
+
+                        <h5 class="fw-bold text-dark mt-4">2. Teknologi Pengolahan</h5>
+                        <ul class="feature-list">
+                            <li><strong>Metode Aerob (Kompos):</strong> Melibatkan oksigen dan mikroorganisme. Contoh: Windrow Composting (tumpukan memanjang yang dibalik berkala) atau <a href="/kamus#komposter" class="kamus-link">Komposter Komunal</a>. Cocok untuk sampah taman/daun kering.</li>
+                            <li><strong>Metode Anaerob (Biogas):</strong> Fermentasi dalam wadah tertutup kedap udara (Digester). Bakteri metanogen memecah material menjadi gas metana yang bisa digunakan untuk memasak atau listrik. Cocok untuk kotoran hewan dan limbah cair tahu.</li>
+                            <li><strong>Biokonversi (Maggot BSF):</strong> Menggunakan larva lalat tentara hitam (Black Soldier Fly). Larva ini sangat rakus dan mampu menghabiskan sampah sisa makanan dalam waktu 24 jam. Larva dewasa dipanen sebagai pakan ikan/unggas protein tinggi.</li>
+                        </ul>
+
+                        <div class="alert alert-success mt-4">
+                            <strong>Hierarki Solusi:</strong><br>
+                            Keluarga wajib memiliki <a href="/kamus#biopori" class="kamus-link">Biopori</a> atau Takakura. Jika tidak ada lahan, setor ke Bank Sampah Organik RT untuk pakan Maggot. Dilarang keras membuang organik ke TPA.
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="content-anorganik">
+                        <h2 class="fw-bold text-primary border-bottom pb-3 mb-4">Sampah Anorganik (Daur Ulang)</h2>
+                        
+                        <h5 class="fw-bold text-dark mt-4">1. Tantangan Material Sintetis</h5>
+                        <p>
+                            Anorganik adalah limbah yang dihasilkan dari bahan-bahan non-hayati, baik produk sintetik maupun hasil teknologi pengolahan tambang. 
+                            Masalah utamanya adalah durabilitas. Botol plastik (PET) membutuhkan waktu 450 tahun untuk terurai menjadi mikroplastik, bukan hilang sepenuhnya. 
+                            Mikroplastik ini kemudian masuk ke rantai makanan melalui ikan yang kita makan. Styrofoam bahkan dikategorikan abadi karena tidak bisa terurai sama sekali oleh alam.
+                        </p>
+
+                        <h5 class="fw-bold text-dark mt-4">2. Rantai Nilai Daur Ulang</h5>
+                        <p>
+                            Pengelolaan anorganik berfokus pada <em>Circular Economy</em> (Ekonomi Memutar), di mana sampah dianggap sebagai bahan baku, bukan limbah.
+                        </p>
+                        <ul class="feature-list">
+                            <li><strong>Plastik (PET/HDPE/PP):</strong> Harus dicuci bersih, dilepas labelnya, dan dipress. Di pabrik, ini dicacah menjadi serpihan (flakes), dicuci panas, dan dilelehkan menjadi bijih plastik (pellet) untuk dibuat botol baru atau serat tekstil (baju jersey).</li>
+                            <li><strong>Kertas/Kardus:</strong> Serat kertas memiliki siklus daur ulang terbatas (5-7 kali) karena seratnya memendek setiap didaur ulang. Kertas didaur ulang menjadi bubur kertas (pulp) untuk menjadi kardus baru atau kertas koran.</li>
+                            <li><strong>Logam/Kaca:</strong> Material ini dapat didaur ulang selamanya tanpa penurunan kualitas (Infinite Recycling). Aluminium kaleng dan besi dilebur kembali menjadi produk baru dengan energi yang jauh lebih hemat dibanding menambang bijih baru.</li>
+                        </ul>
+
+                        <div class="alert alert-primary mt-4">
+                            <strong>Peran Warga:</strong> Pemilahan adalah kunci. Plastik yang tercampur minyak/sisa makanan akan ditolak pabrik daur ulang dan berakhir di TPA. Cuci dulu sebelum buang!
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="content-b3">
+                        <h2 class="fw-bold text-danger border-bottom pb-3 mb-4">Limbah B3 (Bahan Berbahaya Beracun)</h2>
+                        
+                        <h5 class="fw-bold text-dark mt-4">1. Bahaya Toksisitas Akut & Kronis</h5>
+                        <p>
+                            Limbah B3 Rumah Tangga sering diabaikan. Contohnya: Baterai bekas (mengandung Merkuri, Kadmium, Timbal), lampu neon (gas Merkuri), kaleng baygon (pestisida), dan pemutih pakaian (klorin).
+                            Jika baterai dibuang ke tanah, casing-nya akan berkarat dan logam berat di dalamnya bocor ke air tanah. Jika air ini diminum, logam berat akan terakumulasi di tubuh manusia menyebabkan kerusakan ginjal, saraf, hingga kanker (efek karsinogenik).
+                        </p>
+
+                        <h5 class="fw-bold text-dark mt-4">2. Prosedur Penanganan Khusus</h5>
+                        <p>
+                            Berbeda dengan sampah lain, B3 <strong>TIDAK BOLEH DIDAUR ULANG</strong> secara sembarangan oleh pemulung.
+                        </p>
+                        <ul class="feature-list">
+                            <li><strong>Pewadahan:</strong> Harus dipisah dalam wadah tertutup berwarna merah atau berlabel khusus. Jangan dicampur sampah dapur.</li>
+                            <li><strong>Pengangkutan:</strong> Menggunakan kendaraan boks tertutup berizin khusus dari Kementerian LHK, bukan truk sampah biasa.</li>
+                            <li><strong>Pemusnahan:</strong> 
+                                <br>- <em>Insinerasi:</em> Pembakaran suhu tinggi (>1000°C) di ruang bakar ganda untuk memecah senyawa racun.
+                                <br>- <em>Stabilisasi/Solidifikasi:</em> Limbah dicampur semen/zat pengikat agar racunnya terkunci, lalu dikubur di <em>Secure Landfill</em> (bukan Sanitary Landfill biasa).
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="tab-pane fade" id="content-residu">
+                        <h2 class="fw-bold text-dark border-bottom pb-3 mb-4">Sampah Residu (Sulit Daur Ulang)</h2>
+                        
+                        <h5 class="fw-bold text-dark mt-4">1. Mengapa Disebut Residu?</h5>
+                        <p>
+                            Residu adalah sisa akhir yang tidak laku dijual, tidak bisa dikomposkan, dan sulit didaur ulang karena teknologi belum memadai atau biaya daur ulang lebih mahal dari nilai barangnya.
+                            Contoh klasik: Popok bayi (Diapers), pembalut, puntung rokok, sachet kopi (multilayer: plastik+aluminium), dan tisu bekas.
+                        </p>
+
+                        <h5 class="fw-bold text-dark mt-4">2. Solusi Akhir: Dari TPA ke RDF</h5>
+                        <ul class="feature-list">
+                            <li><strong>Sanitary Landfill:</strong> TPA modern dimana sampah residu dipadatkan di cekungan yang dilapisi geomembran anti-bocor, lalu ditutup tanah setiap hari (Cell system) untuk mencegah bau dan lalat. Pipa gas metana dipasang untuk mencegah ledakan.</li>
+                            <li><strong>RDF (Refuse Derived Fuel):</strong> Teknologi baru untuk mengurangi residu. Sampah residu kering (plastik kresek kotor, kain, karet) dicacah dan dikeringkan menjadi briket/pelet. Briket ini digunakan sebagai bahan bakar pendamping batu bara (Co-firing) di PLTU atau pabrik semen.</li>
+                        </ul>
+                    </div>
+
+                    <div class="tab-pane fade" id="content-ewaste">
+                        <h2 class="fw-bold text-warning border-bottom pb-3 mb-4">Sampah Elektronik (E-Waste)</h2>
+                        
+                        <h5 class="fw-bold text-dark mt-4">1. Tambang Emas dalam Sampah</h5>
+                        <p>
+                            E-Waste adalah limbah dengan pertumbuhan tercepat di dunia. HP, laptop, TV, kulkas mengandung material ganda: Beracun (timbal pada layar CRT, freon pada kulkas) dan Berharga (Emas, Perak, Tembaga, Palladium pada papan sirkuit/PCB).
+                            Satu ton sirkuit HP mengandung emas 100 kali lebih banyak daripada satu ton bijih emas dari tambang alam. Inilah konsep <strong>Urban Mining</strong>.
+                        </p>
+
+                        <h5 class="fw-bold text-dark mt-4">2. Bahaya Pengolahan Ilegal</h5>
+                        <p>
+                            Banyak sektor informal membakar kabel untuk mengambil tembaga, atau melarutkan PCB dengan air keras (asam kuat) untuk mengambil emas. Cara ini sangat berbahaya karena melepaskan uap dioksin yang mematikan bagi warga sekitar.
+                            Pengolahan yang benar harus dilakukan di fasilitas tertutup dengan penyaring udara canggih untuk menangkap uap racun saat proses pelarutan logam.
+                        </p>
+                    </div>
+
+                    <div class="tab-pane fade" id="content-konstruksi">
+                        <h2 class="fw-bold text-secondary border-bottom pb-3 mb-4">Puing Konstruksi (C&D Waste)</h2>
+                        
+                        <h5 class="fw-bold text-dark mt-4">1. Volume Besar yang Terabaikan</h5>
+                        <p>
+                            Limbah konstruksi (Construction & Demolition) meliputi beton, batu bata, kayu bekisting, keramik, kaca, dan aspal. Seringkali dibuang liar di pinggir sungai atau lahan kosong, menyebabkan pendangkalan sungai dan banjir.
+                            Secara volume, sampah ini sangat berat dan memakan tempat di TPA jika tidak dipisahkan.
+                        </p>
+
+                        <h5 class="fw-bold text-dark mt-4">2. Potensi Daur Ulang</h5>
+                        <ul class="feature-list">
+                            <li><strong>Beton/Batu Bata:</strong> Dihancurkan dengan mesin <em>Crusher</em> menjadi kerikil (agregat daur ulang). Digunakan kembali untuk lapisan dasar (sub-base) jalan raya atau bahan campuran batako.</li>
+                            <li><strong>Kayu:</strong> Kayu sisa bekisting yang masih bagus bisa dipakai ulang. Yang rusak diolah menjadi serbuk kayu (sawdust) untuk bahan bakar biomass atau papan partikel (MDF).</li>
+                            <li><strong>Aspal:</strong> Kerukan aspal jalan lama bisa dipanaskan kembali dan dicampur aspal baru untuk pelapisan jalan (Hot Mix Recycling).</li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container footer-content">
+            <img src="{{ url_for('static', filename='images/upi.png') }}" class="logo-upi">
+            <div class="footer-text">
+                &copy; 2025 EcoLearn Smart City Project<br><strong>Departemen Fisika</strong><br>Universitas Pendidikan Indonesia
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

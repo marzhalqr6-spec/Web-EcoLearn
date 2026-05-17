@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Warga - EcoLearn</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark navbar-custom fixed-top">
+        <div class="container">
+            <a class="navbar-brand brand-wrapper" href="/">
+                <img src="{{ url_for('static', filename='images/ecolearn.png') }}" alt="EcoLearn" height="50">
+                <div class="brand-text"><div>EcoLearn</div><div class="brand-subtitle">Smart Waste Management</div></div>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar"><span class="navbar-toggler-icon"></span></button>
+            <div class="offcanvas offcanvas-end text-bg-dark" id="offcanvasNavbar" style="background-color: #2c3e50;">
+                <div class="offcanvas-header border-bottom border-secondary"><h5 class="offcanvas-title text-success">Menu</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button></div>
+                <div class="offcanvas-body">
+                    <ul class="navbar-nav justify-content-end flex-grow-1 pe-3">
+                        <li class="nav-item"><a class="nav-link fs-5" href="/"><i class="fas fa-home me-3"></i> Beranda</a></li>
+                        <li class="nav-item"><a class="nav-link fs-5" href="/edukasi"><i class="fas fa-book-reader me-3"></i> Edukasi</a></li>
+                        <li class="nav-item"><a class="nav-link fs-5 active text-warning" href="/simulasi"><i class="fas fa-users-cog me-3"></i> Simulasi Warga</a></li>
+                        <li class="nav-item"><a class="nav-link fs-5" href="/kalkulator"><i class="fas fa-calculator me-3"></i> Kalkulator Kota</a></li>
+                        <li class="nav-item"><a class="nav-link fs-5" href="/anggota"><i class="fas fa-users me-3"></i> Profil Anggota</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container main-content">
+        <div class="main-card">
+            <h2 class="mb-4 text-warning fw-bold text-center"><i class="fas fa-users-cog"></i> Simulasi Beban TPS</h2>
+            <p class="lead text-center mb-5">
+                Hitung berapa beban sampah yang ditanggung TPS di lingkungan Anda jika warga melakukan pemilahan vs tidak melakukan apa-apa.
+            </p>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm bg-light mb-4">
+                        <div class="card-header bg-warning fw-bold text-dark"><i class="fas fa-edit"></i> Data Lingkungan</div>
+                        <div class="card-body">
+                            <label class="small fw-bold">1. Lingkup Keluarga</label>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                <input type="number" id="n_anggota" class="form-control" value="4">
+                                <span class="input-group-text">Jiwa</span>
+                            </div>
+                            <div class="input-group mb-3">
+                                <span class="input-group-text"><i class="fas fa-weight-hanging"></i></span>
+                                <input type="number" id="n_sampah" class="form-control" value="0.7" step="0.1">
+                                <span class="input-group-text">Kg/Org/Hari</span>
+                            </div>
+
+                            <label class="small fw-bold">2. Lingkup RW</label>
+                            <div class="input-group mb-3">
+                                <span class="input-group-text"><i class="fas fa-home"></i></span>
+                                <input type="number" id="n_kk_rw" class="form-control" value="150">
+                                <span class="input-group-text">KK/RW</span>
+                            </div>
+
+                            <label class="small fw-bold">3. Lingkup Kecamatan</label>
+                            <div class="input-group mb-3">
+                                <span class="input-group-text"><i class="fas fa-map"></i></span>
+                                <input type="number" id="n_rw_kec" class="form-control" value="10">
+                                <span class="input-group-text">RW/Kec</span>
+                            </div>
+
+                            <button class="btn btn-dark w-100 rounded-pill fw-bold" onclick="hitungBeban()">
+                                Hitung Dampak TPS
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <div id="hasil_panel" style="display:none;">
+                        
+                        <div class="table-responsive mb-4">
+                            <table class="table table-bordered text-center align-middle shadow-sm">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Skala</th>
+                                        <th>Beban Tanpa Pilah<br><small class="fw-light">(100% ke TPS)</small></th>
+                                        <th>Beban Dengan Pilah<br><small class="fw-light text-warning">(Hanya Residu ke TPS)</small></th>
+                                        <th>Pengurangan</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="fw-bold bg-light text-start ps-3">1 Keluarga</td>
+                                        <td class="text-danger fw-bold" id="out_kel_t">0</td>
+                                        <td class="text-success fw-bold" id="out_kel_p">0</td>
+                                        <td id="out_kel_r">0</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold bg-light text-start ps-3">1 RW</td>
+                                        <td class="text-danger fw-bold" id="out_rw_t">0</td>
+                                        <td class="text-success fw-bold" id="out_rw_p">0</td>
+                                        <td id="out_rw_r">0</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold bg-light text-start ps-3">1 Kecamatan</td>
+                                        <td class="text-danger fw-bold" id="out_kec_t">0</td>
+                                        <td class="text-success fw-bold" id="out_kec_p">0</td>
+                                        <td id="out_kec_r">0</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="card border-success mb-4">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0"><i class="fas fa-truck"></i> Visualisasi Beban Harian Kecamatan (Truk Sampah 5 Ton)</h6>
+                            </div>
+                            <div class="card-body text-center">
+                                <div class="row">
+                                    <div class="col-6 border-end">
+                                        <h6 class="text-muted">Tanpa Pemilahan</h6>
+                                        <h2 class="text-danger fw-bold" id="truk_kotor">0 Truk</h2>
+                                        <div class="text-danger small"><i class="fas fa-truck-moving"></i> Truk bolak-balik ke TPA</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <h6 class="text-muted">Dengan Pemilahan</h6>
+                                        <h2 class="text-success fw-bold" id="truk_bersih">0 Truk</h2>
+                                        <div class="text-success small"><i class="fas fa-truck-loading"></i> Truk bolak-balik ke TPA</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card p-3 shadow-sm">
+                            <canvas id="chartBeban" height="120"></canvas>
+                        </div>
+
+                        <div class="alert alert-info mt-4">
+                            <strong>Kesimpulan:</strong> Jika seluruh warga Kecamatan Anda melakukan pemilahan (Organik kompos, Anorganik bank sampah), beban TPS bisa berkurang hingga <strong>80%</strong>. Ini mencegah TPA cepat penuh dan mengurangi biaya angkut pemerintah.
+                        </div>
+
+                    </div>
+                    
+                    <div id="placeholder_panel" class="text-center py-5 text-muted">
+                        <i class="fas fa-chart-bar fa-4x mb-3 opacity-25"></i>
+                        <h4>Siap Menghitung?</h4>
+                        <p>Masukkan data jumlah warga dan KK di sebelah kiri.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container footer-content">
+            <img src="{{ url_for('static', filename='images/upi.png') }}" class="logo-upi">
+            <div class="footer-text">
+                &copy; 2025 EcoLearn Smart City Project<br><strong>Departemen Fisika</strong><br>Universitas Pendidikan Indonesia
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let myChart = null;
+
+        function hitungBeban() {
+            // INPUT
+            let n_jiwa = parseFloat(document.getElementById('n_anggota').value);
+            let s_hari = parseFloat(document.getElementById('n_sampah').value);
+            let kk_rw = parseFloat(document.getElementById('n_kk_rw').value);
+            let rw_kec = parseFloat(document.getElementById('n_rw_kec').value);
+
+            // HITUNG TOTAL (TANPA PILAH)
+            let tot_kel = n_jiwa * s_hari;
+            let tot_rw = tot_kel * kk_rw;
+            let tot_kec = tot_rw * rw_kec;
+
+            // HITUNG REDUKSI (DENGAN PILAH) - ASUMSI RESIDU 20%
+            let f_residu = 0.2;
+            let res_kel = tot_kel * f_residu;
+            let res_rw = tot_rw * f_residu;
+            let res_kec = tot_kec * f_residu;
+
+            // HITUNG TRUK (Kapasitas 5 Ton = 5000 kg)
+            let kap_truk = 5000;
+            let truk_kotor = Math.ceil(tot_kec / kap_truk);
+            let truk_bersih = Math.ceil(res_kec / kap_truk);
+
+            // OUTPUT DISPLAY
+            document.getElementById('out_kel_t').innerText = tot_kel.toFixed(2) + " kg";
+            document.getElementById('out_rw_t').innerText = tot_rw.toFixed(0) + " kg";
+            document.getElementById('out_kec_t').innerText = (tot_kec/1000).toFixed(2) + " Ton";
+
+            document.getElementById('out_kel_p').innerText = res_kel.toFixed(2) + " kg";
+            document.getElementById('out_rw_p').innerText = res_rw.toFixed(0) + " kg";
+            document.getElementById('out_kec_p').innerText = (res_kec/1000).toFixed(2) + " Ton";
+
+            document.getElementById('out_kel_r').innerText = "- " + (tot_kel - res_kel).toFixed(2) + " kg";
+            document.getElementById('out_rw_r').innerText = "- " + (tot_rw - res_rw).toFixed(0) + " kg";
+            document.getElementById('out_kec_r').innerText = "- " + ((tot_kec - res_kec)/1000).toFixed(2) + " Ton";
+
+            document.getElementById('truk_kotor').innerText = truk_kotor + " Rit/Hari";
+            document.getElementById('truk_bersih').innerText = truk_bersih + " Rit/Hari";
+
+            // SHOW PANEL
+            document.getElementById('placeholder_panel').style.display = 'none';
+            document.getElementById('hasil_panel').style.display = 'block';
+
+            // CHART
+            if(myChart) myChart.destroy();
+            const ctx = document.getElementById('chartBeban').getContext('2d');
+            myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Beban 1 Keluarga (kg)', 'Beban 1 RW (kg)', 'Beban 1 Kecamatan (kg)'],
+                    datasets: [
+                        {
+                            label: 'Tanpa Pemilahan (Masuk TPA)',
+                            data: [tot_kel, tot_rw, tot_kec],
+                            backgroundColor: '#dc3545'
+                        },
+                        {
+                            label: 'Dengan Pemilahan (Residu Saja)',
+                            data: [res_kel, res_rw, res_kec],
+                            backgroundColor: '#198754'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { type: 'logarithmic', title: {display: true, text: 'Berat Sampah (Log Scale)'} }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
